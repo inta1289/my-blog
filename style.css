@@ -1,8 +1,11 @@
+*{
+    box-sizing: border-box;
+}
 .site-header{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    max-width: 680px;
+    max-width: 760px;
     margin: 0 auto;
     padding: 20px 24px;
 }
@@ -36,7 +39,7 @@ body{
 }
 
 article {
-    max-width: 680px;
+    max-width: 760px;
     margin: 40px auto;
     padding: 24px;
     background: white;
@@ -79,7 +82,7 @@ pre code{
 }
 
 footer{
-    max-width: 680px;
+    max-width: 760px;
     margin: 0 auto;
     padding: 20px 24px;
     color: gray;
@@ -108,9 +111,25 @@ footer{
     text-decoration: underline;
 }
 
-body.dark{
+#theme-toggle {
+    background: none;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font: inherit;
+    color: #555;
+    cursor: pointer;
+}
+
+body.dark {
     background: #1e1e1e;
     color: #e5e5e5;
+}
+
+body.dark #theme-toggle{
+    background: #1e1e1e;
+    color: #e5e5e5;
+    border-color: #555;
 }
 
 body.dark article{
@@ -127,6 +146,10 @@ body.dark .post-list a{
 body.dark code,
 body.dark pre{
     background: #333;
+}
+
+body.dark .post-list li {
+    border-bottom-color: #3a3a3a;
 }
 
 @media(max-width: 600px){

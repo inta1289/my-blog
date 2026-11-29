@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} | 내 블로그</title>
+    <link rel = "stylesheet" href="{{root}}style.css">
+</head>
+<body>
+    <header class="site-header">
+        <a href="{{root}}index.html" class = "logo">내 블로그</a>
+        <nav>
+            <a href="{{root}}index.html">홈</a>
+            <button id = "theme-toggle">다크모드</button>
+        </nav>
+    </header>
+    <main>
+        <article>
+            <time datetime = "{{date}}">{{date}}</time>
+{{body}}
+        </article>
+    </main>
+    <footer>&copy; 2026 내 이름</footer>
+    <script src = "{{root}}theme.js"></script>
+</body>
+</html>

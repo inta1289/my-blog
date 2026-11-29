@@ -1,40 +1,58 @@
 const fs = require("fs");
 const {marked} = require("marked");
-const matter = require("gray-matter");
+const matter = require("gray-matter"); 
+
+function render(template, values) {
+    let result = template;
+    for(const [key, value] of Object.entries(values)){
+        result = result.replaceAll(`{{${key}}}`,value);
+    }
+    return result;
+}
+
+function formatDate(date) {
+    return new Date(date).toISOString().slice(0,10);
+}
 
 fs.rmSync("dist",{recursive: true, force: true});
 fs.mkdirSync("dist",{recursive:true});
-
 fs.copyFileSync("style.css","dist/style.css");
+fs.copyFileSync("theme.js","dist/theme.js");
 
-const files = fs.readdirSync("posts").filter(file => file.endsWith(".md"));
+const postTemplate = fs.readFileSync("templates/post.html","utf8");
+const indexTmplate = fs.readFileSync("templates/index.html","utf8");
 
-for(const file of files) {
-    const text = fs.readFileSync(`posts/${file}`,"utf8");
-    const {data, content} = matter(text);
-    const slug = file.replace(/\.md$/,"");
-    const body = marked(content);
-    const date = new Date(data.date).toISOString().slice(0,10);
+const posts = fs.readdirSync("posts")
+    .filter(file => file.endsWith(".md"))
+    .map(file => {
+        const {data, content} = matter(fs.readFileSync(`posts/${file}`,"utf8"));
+        return {
+            title: data.title,
+            date: formatDate(data.date),
+            slug: file.replace(/\.md$/,""),
+            body: marked(content)
+        };
+    });
 
-    const html = `<!DOCTYPE html>
-<html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${data.title}</title>
-    <link rel="stylesheet" href="../../style.css">
-</head>
-<body>
-    <main>
-        <article>
-            <time datetime="${date}">${date}</time>
-${body}
-        </article>
-    </main>
-</body>
-</html>`;
-
-fs.mkdirSync(`dist/posts/${slug}`,{recursive: true});
-fs.writeFileSync(`dist/posts/${slug}/index.html`,html);
-console.log(`만듦: dist/posts/${slug}/index.html`);
+for (const post of posts) {
+    const html = render(postTemplate, {
+        root: "../../",
+        title: post.title,
+        date: post.date,
+        body: post.body
+    });
+    fs.mkdirSync(`dist/posts/${post.slug}`,{recursive:true});
+    fs.writeFileSync(`dist/posts/${post.slug}/index.html`,html);
+    console.log(`글: dist/posts/${post.slug}/index.html`);
 }
+
+const list = [...posts]
+    .sort((a,b) => b.date.localeCompare(a.date))
+    .map(post =>`   <li>
+                <a href="posts/${post.slug}/index.html">${post.title}</a>
+                <time datetime="${post.date}">${post.date}</time>
+            </li>`)
+    .join("\n");
+
+fs.writeFileSync("dist/index.html",render(indexTmplate, {root: "", list}));
+console.log("목록: dist/index.html");

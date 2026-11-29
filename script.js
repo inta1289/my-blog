@@ -1,8 +1,3 @@
-const themeButton = document.querySelector("#theme-toggle");
-
-themeButton.addEventListener("click",()=>{
-    document.body.classList.toggle("dark");
-})
 
 async function renderPosts(){
     const response = await fetch("posts.json");
