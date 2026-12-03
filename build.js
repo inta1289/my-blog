@@ -31,7 +31,8 @@ const posts = fs.readdirSync("posts")
             date: formatDate(data.date),
             slug: file.replace(/\.md$/,""),
             body: marked(content),
-            draft: data.draft
+            draft: data.draft,
+            tags: data.tags || []
         };
     })
     .filter(post=>post.draft!==true);
@@ -56,5 +57,29 @@ const list = [...posts]
             </li>`)
     .join("\n");
 
+const byTag = {};
+for(const post of posts) {
+    for(const tag of post.tags){
+        if(!byTag[tag]) byTag[tag] = [];
+        byTag[tag].push(post);
+    }
+}
+
+const tagsTemplate = fs.readFileSync("templates/tags.html","utf8");
+fs.mkdirSync(`dist/tags`,{recursive: true});
+for (const [tag, tagPosts] of Object.entries(byTag)) {
+    const items = [...tagPosts]
+        .sort((a,b)=>b.date.localeCompare(a.date))
+        .map(p=>`<li><a href="../../posts/${p.slug}/">${p.title}</a></li>`)
+        .join("");
+    fs.mkdirSync(`dist/tags/${tag}`, {recursive: true});   
+    fs.writeFileSync(`dist/tags/${tag}/index.html`,render(tagsTemplate,{root:"../../",heading:`#${tag}`,list:items}));
+}
+
+const tagList = Object.keys(byTag)
+    .sort((a,b)=>a.localeCompare(b))
+    .map(tag=>`<li><a href = "${tag}/index.html">${tag}(${byTag[tag].length})</a></li>`)
+    .join("\n");
+fs.writeFileSync("dist/tags/index.html",render(tagsTemplate,{root: "../",heading:"태그", list: tagList}));
 fs.writeFileSync("dist/index.html",render(indexTemplate, {root: "", list}));
 console.log("목록: dist/index.html");
