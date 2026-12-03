@@ -30,9 +30,11 @@ const posts = fs.readdirSync("posts")
             title: data.title,
             date: formatDate(data.date),
             slug: file.replace(/\.md$/,""),
-            body: marked(content)
+            body: marked(content),
+            draft: data.draft
         };
-    });
+    })
+    .filter(post=>post.draft!==true);
 
 for (const post of posts) {
     const html = render(postTemplate, {
