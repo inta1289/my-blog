@@ -20,7 +20,7 @@ fs.copyFileSync("style.css","dist/style.css");
 fs.copyFileSync("theme.js","dist/theme.js");
 
 const postTemplate = fs.readFileSync("templates/post.html","utf8");
-const indexTmplate = fs.readFileSync("templates/index.html","utf8");
+const indexTemplate = fs.readFileSync("templates/index.html","utf8");
 
 const posts = fs.readdirSync("posts")
     .filter(file => file.endsWith(".md"))
@@ -54,5 +54,5 @@ const list = [...posts]
             </li>`)
     .join("\n");
 
-fs.writeFileSync("dist/index.html",render(indexTmplate, {root: "", list}));
+fs.writeFileSync("dist/index.html",render(indexTemplate, {root: "", list}));
 console.log("목록: dist/index.html");
